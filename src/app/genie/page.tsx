@@ -19,12 +19,14 @@ const QUICK_PROMPTS = [
 ];
 
 import { useCartStore } from "@/store/cartStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 export default function GeniePage() {
   const { items: cart, addToCart: handleAddToCart, clearCart: clearGlobalCart, setItems: setGlobalCart } = useCartStore();
+  const { openrouterApiKey } = useSettingsStore();
   
   const [messages, setMessages] = useState<GenieMessage[]>([{
     id: "1",
@@ -92,7 +94,8 @@ export default function GeniePage() {
         body: JSON.stringify({ 
           messages: [...messages, userMessage], 
           cart,
-          conversationId 
+          conversationId,
+          apiKey: openrouterApiKey || undefined,
         }),
       });
       

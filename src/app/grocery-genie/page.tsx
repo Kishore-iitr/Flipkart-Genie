@@ -9,6 +9,7 @@ import { GenieMessage, GroceryProduct } from "@/types";
 import { ReasoningPanel } from "@/components/genie/ReasoningPanel";
 import { GroceryBasketCard } from "@/components/genie/GroceryBasketCard";
 import { GroceryCartSummary } from "@/components/genie/GroceryCartSummary";
+import { useSettingsStore } from "@/store/settingsStore";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -20,6 +21,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function GroceryGeniePage() {
+  const { openrouterApiKey } = useSettingsStore();
   const [messages, setMessages] = useState<GenieMessage[]>([{
     id: "1",
     role: "assistant",
@@ -87,7 +89,8 @@ export default function GroceryGeniePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           messages: [...messages, userMessage], 
-          conversationId 
+          conversationId,
+          apiKey: openrouterApiKey || undefined,
         }),
       });
       
