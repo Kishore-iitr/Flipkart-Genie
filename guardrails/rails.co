@@ -1,0 +1,17 @@
+define flow check commerce input safety
+  $result = execute check_commerce_input_safety
+  if not $result["allowed"]
+    bot refuse commerce input
+    stop
+
+define bot refuse commerce input
+  "I can only help with safe shopping, product discovery, and grocery planning on Flipkart Genie. Please rephrase your request."
+
+define flow check commerce output safety
+  $result = execute check_commerce_output_safety
+  if not $result["allowed"]
+    bot refuse commerce output
+    stop
+
+define bot refuse commerce output
+  "I could not verify that response against Flipkart Genie safety policies. Please try refining your shopping request."

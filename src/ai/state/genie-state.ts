@@ -24,6 +24,8 @@ export interface GenieState {
   finalResponse: string;
   rewriteCount: number;
   apiKey?: string;
+  guardrailBlocked?: boolean;
+  guardrailReason?: string;
 }
 
 export const genieStateChannels: StateGraphArgs<GenieState>["channels"] = {
@@ -108,6 +110,14 @@ export const genieStateChannels: StateGraphArgs<GenieState>["channels"] = {
     default: () => 0,
   },
   apiKey: {
+    value: (x: string | undefined, y: string | undefined) => y ?? x,
+    default: () => undefined,
+  },
+  guardrailBlocked: {
+    value: (x: boolean | undefined, y: boolean | undefined) => y ?? x,
+    default: () => false,
+  },
+  guardrailReason: {
     value: (x: string | undefined, y: string | undefined) => y ?? x,
     default: () => undefined,
   }
