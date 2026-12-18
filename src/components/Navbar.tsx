@@ -3,20 +3,24 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShoppingCart, Sparkles, Search, Menu, X, Settings } from "lucide-react";
+import { ShoppingCart, Sparkles, Search, Menu, X, Settings, LogIn, UserCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { useCartStore } from "@/store/cartStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { SettingsModal } from "./SettingsModal";
+import { PuterAuthModal } from "./PuterAuthModal";
 
 export default function Navbar() {
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [puterModalOpen, setPuterModalOpen] = useState(false);
   const router = useRouter();
   const totalItems = useCartStore((s) => s.totalItems)();
+  const { puterAuthToken, puterUsername } = useSettingsStore();
 
   const [mounted, setMounted] = useState(false);
 
@@ -96,7 +100,29 @@ export default function Navbar() {
                 Grocery Genie
               </Button>
             </Link>
-            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="text-slate-300 hover:text-white hover:bg-white/10 ml-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setPuterModalOpen(true)}
+              className={`gap-1.5 text-xs ${
+                mounted && puterAuthToken
+                  ? "text-emerald-200 hover:text-white hover:bg-emerald-500/20"
+                  : "bg-white/10 text-white hover:bg-white/20"
+              }`}
+            >
+              {mounted && puterAuthToken ? (
+                <>
+                  <UserCheck className="h-4 w-4 text-emerald-300" />
+                  @{puterUsername || "Puter"}
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-4 w-4 text-[#ffe500]" />
+                  Puter Sign In
+                </>
+              )}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="text-slate-300 hover:text-white hover:bg-white/10">
               <Settings className="h-5 w-5" />
             </Button>
             <Link href="/cart">
@@ -121,6 +147,19 @@ export default function Navbar() {
 
           {/* Mobile actions */}
           <div className="flex md:hidden items-center gap-2 ml-auto">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setPuterModalOpen(true)}
+              className="text-slate-200 hover:text-white hover:bg-white/10"
+              title="Puter Sign In"
+            >
+              {mounted && puterAuthToken ? (
+                <UserCheck className="h-5 w-5 text-emerald-300" />
+              ) : (
+                <LogIn className="h-5 w-5 text-[#ffe500]" />
+              )}
+            </Button>
             <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="text-slate-300 hover:text-white hover:bg-white/10">
               <Settings className="h-5 w-5" />
             </Button>
@@ -198,6 +237,7 @@ export default function Navbar() {
       </AnimatePresence>
 
       <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <PuterAuthModal open={puterModalOpen} onOpenChange={setPuterModalOpen} />
     </motion.header>
   );
 }

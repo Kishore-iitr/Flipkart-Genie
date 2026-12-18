@@ -10,9 +10,10 @@ const schema = z.object({
 export async function findSubstitute(
   missingIngredient: string, 
   constraints: string[] = [],
-  apiKey?: string
+  apiKey?: string,
+  puterToken?: string
 ): Promise<GroceryProduct | null> {
-  const llm = await getStructuredLLM(schema, apiKey);
+  const llm = await getStructuredLLM(schema, apiKey, false, puterToken);
   
   const systemMessage = `You are an expert culinary AI. 
 The ingredient "${missingIngredient}" is unavailable or doesn't meet constraints: ${constraints.join(", ")}.

@@ -21,7 +21,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function GroceryGeniePage() {
-  const { openrouterApiKey } = useSettingsStore();
+  const { openrouterApiKey, puterAuthToken } = useSettingsStore();
   const [messages, setMessages] = useState<GenieMessage[]>([{
     id: "1",
     role: "assistant",
@@ -91,6 +91,7 @@ export default function GroceryGeniePage() {
           messages: [...messages, userMessage], 
           conversationId,
           apiKey: openrouterApiKey || undefined,
+          puterToken: puterAuthToken || undefined,
         }),
       });
       

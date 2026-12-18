@@ -1,8 +1,12 @@
 import { GenieState } from "../../state/genie-state";
 import { checkInputGuardrail, checkOutputGuardrail } from "../../guardrails/nemo-guardrail";
+import { traceStep } from "../../observability/langsmith";
+
+const tracedInputCheck = traceStep("nemo-input-guardrail", "tool", checkInputGuardrail);
+const tracedOutputCheck = traceStep("nemo-output-guardrail", "tool", checkOutputGuardrail);
 
 export async function inputGuardrailNode(state: GenieState): Promise<Partial<GenieState>> {
-  const result = await checkInputGuardrail(state.userQuery);
+  const result = await tracedInputCheck(state.userQuery);
 
   if (!result.allowed) {
     return {
@@ -24,7 +28,7 @@ export async function inputGuardrailNode(state: GenieState): Promise<Partial<Gen
 export async function outputGuardrailNode(state: GenieState): Promise<Partial<GenieState>> {
   if (!state.finalResponse) return {};
 
-  const result = await checkOutputGuardrail(state.userQuery, state.finalResponse);
+  const result = await tracedOutputCheck(state.userQuery, state.finalResponse);
   if (!result.allowed) {
     return {
       guardrailBlocked: true,

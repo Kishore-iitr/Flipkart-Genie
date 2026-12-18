@@ -14,7 +14,7 @@ const generatorSchema = z.object({
 });
 
 export async function generatorNode(state: GenieState): Promise<Partial<GenieState>> {
-  const structuredLlm = await getStructuredLLM(generatorSchema, state.apiKey);
+  const structuredLlm = await getStructuredLLM(generatorSchema, state.apiKey, false, state.puterToken);
 
   const productList = state.filteredProducts.slice(0, 12).map(p => 
     `- ID: ${p.id} | ${p.title} | ₹${p.price} | ${p.category}\n  Desc: ${p.description.substring(0, 120)}...`

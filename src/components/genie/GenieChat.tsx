@@ -48,7 +48,7 @@ export default function GenieChat({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, products, cart]);
 
-  const { openrouterApiKey } = useSettingsStore();
+  const { openrouterApiKey, puterAuthToken } = useSettingsStore();
 
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
@@ -73,7 +73,8 @@ export default function GenieChat({
           messages: [...messages, userMsg],
           cart,
           conversationId,
-          apiKey: openrouterApiKey 
+          apiKey: openrouterApiKey || undefined,
+          puterToken: puterAuthToken || undefined,
         }),
       });
       

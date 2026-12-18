@@ -24,6 +24,7 @@ export interface GenieState {
   finalResponse: string;
   rewriteCount: number;
   apiKey?: string;
+  puterToken?: string;
   guardrailBlocked?: boolean;
   guardrailReason?: string;
 }
@@ -110,6 +111,10 @@ export const genieStateChannels: StateGraphArgs<GenieState>["channels"] = {
     default: () => 0,
   },
   apiKey: {
+    value: (x: string | undefined, y: string | undefined) => y ?? x,
+    default: () => undefined,
+  },
+  puterToken: {
     value: (x: string | undefined, y: string | undefined) => y ?? x,
     default: () => undefined,
   },

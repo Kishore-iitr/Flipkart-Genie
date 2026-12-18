@@ -9,10 +9,15 @@ const schema = z.object({
   }))
 });
 
-export async function estimateQuantities(ingredients: string[], servings: number, apiKey?: string) {
+export async function estimateQuantities(
+  ingredients: string[],
+  servings: number,
+  apiKey?: string,
+  puterToken?: string
+) {
   if (ingredients.length === 0) return [];
 
-  const llm = await getStructuredLLM(schema, apiKey);
+  const llm = await getStructuredLLM(schema, apiKey, false, puterToken);
   
   const systemMessage = `You are an expert culinary AI. 
 Estimate the required quantities for the following ingredients for ${servings} servings.

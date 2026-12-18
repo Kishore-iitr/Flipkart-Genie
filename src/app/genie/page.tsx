@@ -26,7 +26,7 @@ import remarkGfm from "remark-gfm";
 
 export default function GeniePage() {
   const { items: cart, addToCart: handleAddToCart, clearCart: clearGlobalCart, setItems: setGlobalCart } = useCartStore();
-  const { openrouterApiKey } = useSettingsStore();
+  const { openrouterApiKey, puterAuthToken } = useSettingsStore();
   
   const [messages, setMessages] = useState<GenieMessage[]>([{
     id: "1",
@@ -96,6 +96,7 @@ export default function GeniePage() {
           cart,
           conversationId,
           apiKey: openrouterApiKey || undefined,
+          puterToken: puterAuthToken || undefined,
         }),
       });
       

@@ -8,7 +8,7 @@ const db = new Database(dbPath);
 // Enable WAL mode for better performance
 db.pragma('journal_mode = WAL');
 
-// Ensure the products table exists
+// Ensure both tables exist with dual embedding columns (local Ollama + production Jina)
 db.exec(`
   CREATE TABLE IF NOT EXISTS products (
     id TEXT PRIMARY KEY,
@@ -19,7 +19,8 @@ db.exec(`
     price REAL,
     rating REAL,
     stock INTEGER,
-    embedding TEXT
+    embedding TEXT,
+    jina_embedding TEXT
   );
 
   CREATE TABLE IF NOT EXISTS grocery_products (
@@ -34,8 +35,19 @@ db.exec(`
     image TEXT,
     tags TEXT,
     substitutes TEXT,
-    embedding TEXT
+    embedding TEXT,
+    jina_embedding TEXT
   );
 `);
+
+function ensureColumn(table: string, column: string, definition: string) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!columns.some((col) => col.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+ensureColumn('products', 'jina_embedding', 'TEXT');
+ensureColumn('grocery_products', 'jina_embedding', 'TEXT');
 
 export default db;

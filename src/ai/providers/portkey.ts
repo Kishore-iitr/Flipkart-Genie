@@ -2,12 +2,15 @@ import { ChatOpenAI } from "@langchain/openai";
 import { ChatOllama } from "@langchain/ollama";
 import { RunnableLambda } from "@langchain/core/runnables";
 import { createHeaders } from "portkey-ai";
+import { createPuterChatRunner, createPuterStructuredRunner } from "./puter";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const PORTKEY_CLOUD_URL = "https://api.portkey.ai/v1";
 const DEFAULT_LOCAL_PORTKEY_URL = "http://127.0.0.1:8787/v1";
 const MODEL_CALL_TIMEOUT_MS = 20000;
 const GATEWAY_HEALTH_TTL_MS = 15000;
+
+const PUTER_MODELS = ["gpt-4o-mini", "gpt-5-nano"];
 
 // Zero-cost OpenRouter Free Auto-Router first, followed by fast tool/vision :free fallbacks.
 const FREE_ROUTER_CHAIN = [
@@ -25,6 +28,16 @@ function resolveOpenRouterApiKey(providedApiKey?: string): string | undefined {
   if (provided) return provided;
   const envKey = process.env.OPENROUTER_API_KEY?.trim();
   return envKey || undefined;
+}
+
+function resolvePuterToken(providedPuterToken?: string): string | undefined {
+  const provided = providedPuterToken?.trim();
+  if (provided) return provided;
+  if (process.env.USE_PUTER === "true") {
+    const envToken = process.env.PUTER_API_KEY?.trim();
+    return envToken || undefined;
+  }
+  return undefined;
 }
 
 function resolvePortkeyEndpoint(): { baseURL: string; portkeyApiKey?: string; isLocal: boolean } {
@@ -215,31 +228,55 @@ function createValidatedStructuredRunner(
   });
 }
 
-export async function getGatewayLLM(providedApiKey?: string) {
+export async function getGatewayLLM(providedApiKey?: string, providedPuterToken?: string) {
+  const puterToken = resolvePuterToken(providedPuterToken);
   const apiKey = resolveOpenRouterApiKey(providedApiKey);
   const useOpenRouter = process.env.USE_OPENROUTER === "true" || !!apiKey;
 
+  const chain: any[] = [];
+
+  if (puterToken) {
+    chain.push(...PUTER_MODELS.map((m) => createPuterChatRunner(puterToken, m)));
+  }
+
   if (useOpenRouter && apiKey) {
     const gateway = await isPortkeyGatewayReachable();
-    const models = FREE_ROUTER_CHAIN.map((modelName) =>
-      createGatewayChatModel(modelName, apiKey, gateway)
-    );
-    return models[0].withFallbacks({ fallbacks: models.slice(1) });
+    chain.push(...FREE_ROUTER_CHAIN.map((m) => createGatewayChatModel(m, apiKey, gateway)));
+  }
+
+  if (chain.length > 0) {
+    return chain.length === 1 ? chain[0] : chain[0].withFallbacks({ fallbacks: chain.slice(1) });
   }
 
   return createOllamaFallback();
 }
 
-export async function getGatewayStructuredLLM(schema: any, providedApiKey?: string) {
+export async function getGatewayStructuredLLM(
+  schema: any,
+  providedApiKey?: string,
+  providedPuterToken?: string
+) {
+  const puterToken = resolvePuterToken(providedPuterToken);
   const apiKey = resolveOpenRouterApiKey(providedApiKey);
   const useOpenRouter = process.env.USE_OPENROUTER === "true" || !!apiKey;
 
+  const chain: any[] = [];
+
+  if (puterToken) {
+    chain.push(...PUTER_MODELS.map((m) => createPuterStructuredRunner(schema, puterToken, m)));
+  }
+
   if (useOpenRouter && apiKey) {
     const gateway = await isPortkeyGatewayReachable();
-    const runners = FREE_ROUTER_CHAIN.map((modelName) =>
-      createValidatedStructuredRunner(modelName, apiKey, schema, gateway)
+    chain.push(
+      ...FREE_ROUTER_CHAIN.map((m) =>
+        createValidatedStructuredRunner(m, apiKey, schema, gateway)
+      )
     );
-    return runners[0].withFallbacks({ fallbacks: runners.slice(1) });
+  }
+
+  if (chain.length > 0) {
+    return chain.length === 1 ? chain[0] : chain[0].withFallbacks({ fallbacks: chain.slice(1) });
   }
 
   const model = new ChatOllama({

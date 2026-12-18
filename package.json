@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "gateway": "node node_modules/@portkey-ai/gateway/build/start-server.js",
-    "guardrails": "node scripts/start-guardrails.js"
+    "guardrails": "node scripts/start-guardrails.js",
+    "seed:embeddings": "tsx scripts/seed-production-embeddings.ts"
   },
   "dependencies": {
+    "@heyputer/puter.js": "^2.6.5",
     "@langchain/core": "^1.1.48",
     "@langchain/langgraph": "^1.3.4",
     "@langchain/ollama": "^1.2.7",
@@ -28,6 +30,7 @@
     "framer-motion": "^12.40.0",
     "geist": "^1.7.2",
     "js-cookie": "^3.0.8",
+    "langsmith": "^0.16.1",
     "lucide-react": "^1.17.0",
     "mongodb": "^7.2.0",
     "mongoose": "^9.6.3",
